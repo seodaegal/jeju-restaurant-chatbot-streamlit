@@ -40,18 +40,5 @@ model:
                    "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-4-neon", "gemini-3.7-flash"]
   embedding_model_name: "jhgan/ko-sroberta-multitask" # Example embedding model
 
-card_stats:
-  # 추천형 경로에 신한카드 결제 데이터를 쓴다. false 로 바꾸면 원래 동작과 똑같다.
-  #  1) 고른 요일·시간대에 결제가 0인 가게(대부분 영업 안 함)를 후보에서 뺀다
-  #  2) 리뷰 유사도 상위 candidate_pool 곳을 유사도 위주로, 그 시간대 결제 비중을 조금 섞어 다시 줄 세워 15곳을 남긴다
-  #  3) 추천 이유에 카드 통계(주 고객층)를 근거로 붙인다
-  enabled: true
-  candidate_pool: 30
-  weight: 0.3   # 재정렬 세기(유사도와 같은 척도로 맞춘 뒤의 비율). 0 이면 재정렬 안 함, 0.3 이면 15곳 중 1~2곳 정도 바뀜
-  # '결제 0 = 영업 안 함'을 믿을 이용건수 구간의 하한. 4 면 1~4 구간(결제 상위 75%)만 믿고
-  # 5·6 구간은 0 을 '모름'으로 봐서 빼지 않는다. 비중이 한 달치 표본이라 결제가 적은 가게는
-  # 우연히 0 이 되기 때문이다(6 구간은 그 0 의 79%가 실제로는 영업하는 날이었다).
-  trust_volume_bands: 4
-
 mapbox:
   mapbox_token: "pk.eyJ1IjoiZ2luYTI2MSIsImEiOiJjbTJmMnoydmswNG5qMmlwem5sZm42ZzZuIn0.TwUXGBwG-eBZUKeqDd0oEA"

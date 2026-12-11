@@ -116,8 +116,7 @@ def build_search_query(members, user_input):
     """임베딩 검색에 쓸 질문. 인원 키워드만 붙이고 요일·시간대는 붙이지 않는다.
 
     리뷰 요약에 '목요일'은 0번, '점심'은 5번, '저녁'은 1번 나온다. 문서에 없는 단어를 질문 벡터에
-    섞으면 검색 방향만 흐려진다. 요일·시간대는 카드 결제 데이터(card_stats)가 후보를 거르고
-    순서를 정하는 데 쓰고, LLM 에는 filter_fixed_datetime_members 결과로 따로 전달한다.
+    섞으면 검색 방향만 흐려진다. 요일·시간대는 LLM 에 filter_fixed_datetime_members 결과로 따로 전달한다.
     """
     return " ".join(x for x in [user_input.strip(), member_words(members, user_input)] if x)
 

@@ -154,25 +154,20 @@ def _has_condition(text: str) -> bool:
     return bool(_CONDITION.search(text or ""))
 
 
-def recommend_restaurant_from_subset(user_input, top_15_restaurants, card_notes=None):
+def recommend_restaurant_from_subset(user_input, top_15_restaurants):
     """상위 후보를 LLM 에 넣어 3곳을 고르게 한다.
 
     후보는 리뷰 '유사도'로만 뽑혀서, 질문과 비슷하지만 평이 나쁜 곳도 섞인다
     (제주 식당 중 약 19%가 리뷰 요약의 종합 평가가 '불만족', 약 10%가 위생 '불결').
     후보에서 아예 빼면 조건에 맞는 곳이 사라질 수 있어, LLM 이 고를 때 피하도록 지시한다.
 
-    card_notes: {후보 인덱스: "주 고객층 40대(31%)"} — 있으면 각 식당 설명 뒤에 붙이고
-    추천 이유에 근거로 쓰게 한다. 비거나 None 이면 원래 동작과 같다
-    (service/card_stats.describe 가 만든다).
     """
     if len(top_15_restaurants) == 0:
         return "조건에 맞는 식당을 찾지 못했어요. 지역이나 조건을 조금 넓혀보시겠어요?"
 
-    card_notes = card_notes or {}
     quotes = pick_quotes(user_input, top_15_restaurants)
     all_descriptions = "\n\n".join(
         f"{r['restaurant_name']} / {r['text2']} (영업 시간: {r['business_hours']})"
-        + (f" [카드 결제 데이터: {card_notes[i]}]" if card_notes.get(i) else "")
         + "".join(f'\n  리뷰: "{q}"' for q in quotes.get(i, []))
         for i, r in top_15_restaurants.iterrows()
     )
@@ -191,11 +186,6 @@ def recommend_restaurant_from_subset(user_input, top_15_restaurants, card_notes=
         "불만을 추천 근거로 쓰지 마. 그 식당에 붙은 리뷰가 다 불만이면 인용을 생략하고, "
         "불만 내용이 질문 조건과 어긋나면 그 식당은 추천에서 빼. "
     ) if quotes else ""
-    card_rule = (
-        "식당 정보에 [카드 결제 데이터]가 있으면, 추천 이유 끝에 주 고객층을 "
-        "'카드 결제 데이터 기준'이라고 밝히고 짧게 덧붙여줘. "
-        "데이터가 없는 식당은 수치를 지어내지 마. "
-    ) if card_notes else ""
     # '기분이 안좋아' 처럼 기분만 적힌 질문에서 추천이 통째로 비는 일이 있었다.
     # 맞춰 볼 조건이 없는데 프롬프트에 "맞는 곳이 하나도 없으면 찾지 못했다고 답해라"는
     # 탈출구가 있어서, LLM 이 그쪽으로 빠져 빈손으로 답한 것이다. 문장을 덧붙여 말리는
@@ -239,7 +229,7 @@ def recommend_restaurant_from_subset(user_input, top_15_restaurants, card_notes=
         "질문에 적힌 상황이 뒤에 붙은 조건과 어긋나면 질문에 적힌 쪽을 따라줘. 예를 들어 질문이 "
         "'부모님이랑'인데 혼자 가기 좋다는 내용이 근거로 붙어 있으면 그 근거는 쓰지 말고, "
         "그게 그 식당을 고른 유일한 이유였다면 다른 식당을 골라줘. "
-        f"{quote_rule}{card_rule}"
+        f"{quote_rule}"
     )
 
     try:
